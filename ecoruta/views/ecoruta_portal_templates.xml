@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+  <!-- Lista de pedidos -->
+  <template id="portal_ecoruta_orders_list" name="Ecoruta - Lista de pedidos">
+    <t t-call="portal.portal_layout">
+      <div class="container my-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3>Mis Pedidos de Reciclaje</h3>
+          <div>
+            <a class="btn btn-primary" href="/my/ecoruta_orders/new">Nuevo pedido</a>
+            <!-- show button only for users linked to a reciclador -->
+            <t t-if="request.env['ecoruta.reciclador'].sudo().search_count([('cuenta_usuario_reciclador','=', request.env.user.id)])">
+              <a class="btn btn-outline-secondary ms-2" href="/my/ecoruta_orders/available">Pedidos disponibles</a>
+            </t>
+          </div>
+        </div>
+
+        <t t-if="created">
+          <div class="alert alert-success">Pedido creado correctamente.</div>
+        </t>
+
+        <t t-if="orders">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Celular cliente</th>
+                <th>Reciclador</th>
+                <th>Celular reciclador</th>
+                <th>Material</th>
+                <th>Cantidad aproximada (kg)</th>
+                <th>Franja</th>
+                <th>Dirección</th>
+                <th>Estado</th>
+                <th class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <t t-foreach="orders" t-as="o">
+                <tr>
+                  <td><t t-esc="o.fecha_pedido"/></td>
+                  <td><t t-esc="o.cliente_id.name"/></td>
+                  <td><t t-esc="o.celular_cliente"/></td>
+                  <td><t t-esc="o.reciclador_id.name"/></td>
+                  <td><t t-esc="o.celular_reciclador"/></td>
+                  <td><t t-esc="o.material_tipo"/></td>
+                  <td><t t-esc="o.cantidad_kg"/></td>
+                  <td><t t-esc="o.franja_horaria"/></td>
+                  <td><t t-esc="o.direccion_recoleccion"/></td>
+                  <td><t t-esc="o.estado"/></td>
+                  <td class="text-end">
+                    <t t-if="o.estado not in ('completado','cancelado')">
+                      <form t-att-action="'/my/ecoruta_orders/%s/complete' % o.id" method="post" class="d-inline">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="btn btn-sm btn-success">Finalizar</button>
+                      </form>
+                    </t>
+                  </td>
+                </tr>
+              </t>
+            </tbody>
+          </table>
+
+          <!-- Pager del portal -->
+          <!-- compute safe pager values to avoid KeyError when pager or keys are missing -->
+          <t t-set="pager_page" t-value="(pager and pager.get('page')) or 1"/>
+          <t t-set="pager_step" t-value="(pager and pager.get('step')) or 10"/>
+          <t t-set="pager_total" t-value="(pager and pager.get('total')) or 0"/>
+          <t t-call="portal.pager">
+            <t t-set="url" t-value="'/my/ecoruta_orders'"/>
+            <t t-set="page" t-value="pager_page"/>
+            <t t-set="step" t-value="pager_step"/>
+            <t t-set="total" t-value="pager_total"/>
+          </t>
+        </t>
+        <t t-else="">
+          <div class="alert alert-info">No hay pedidos para mostrar.</div>
+        </t>
+      </div>
+    </t>
+  </template>
+
+  <!-- Formulario de nuevo pedido -->
+  <template id="portal_order_new" name="Ecoruta - Nuevo pedido">
+    <t t-call="portal.portal_layout">
+      <div class="container my-4">
+        <h3>Crear nuevo pedido</h3>
+        <t t-if="error">
+          <div class="alert alert-danger" t-esc="error"/>
+        </t>
+        <form action="/my/ecoruta_orders/new" method="post" class="mt-3">
+          <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+          <div class="mb-3">
+            <label class="form-label">Tipo de material</label>
+            <select class="form-select" name="material_tipo" required="required">
+              <option value="">-- Selecciona --</option>
+              <option value="plastico" t-att-selected="(material_tipo=='plastico') and 'selected'">Plástico</option>
+              <option value="papel" t-att-selected="(material_tipo=='papel') and 'selected'">Papel</option>
+              <option value="vidrio" t-att-selected="(material_tipo=='vidrio') and 'selected'">Vidrio</option>
+              <option value="metal" t-att-selected="(material_tipo=='metal') and 'selected'">Metal</option>
+              <option value="quimico" t-att-selected="(material_tipo=='quimico') and 'selected'">Químico</option>
+              <option value="organico" t-att-selected="(material_tipo=='organico') and 'selected'">Orgánico</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Cantidad aproximada (kg)</label>
+            <input type="number" class="form-control" name="cantidad_kg" required="required" min="0" step="0.01" t-att-value="cantidad_kg"/>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Franja horaria</label>
+            <select class="form-select" name="franja_horaria" required="required">
+              <option value="">-- Selecciona --</option>
+              <option value="manana" t-att-selected="(franja_horaria=='manana') and 'selected'">Mañana</option>
+              <option value="tarde" t-att-selected="(franja_horaria=='tarde') and 'selected'">Tarde</option>
+              <option value="noche" t-att-selected="(franja_horaria=='noche') and 'selected'">Noche</option>
+            </select>
+          </div>
+          
+
+          <!-- Optional: let client choose a reciclador -->
+          <t t-if="recycladores">
+            <div class="mb-3">
+              <label class="form-label">Asignar reciclador (opcional)</label>
+              <select class="form-select" name="reciclador_id">
+                <option value="">-- Ninguno --</option>
+                <t t-foreach="recycladores" t-as="r">
+                  <option t-att-value="r.id" t-att-selected="(reciclador_id and str(r.id)==str(reciclador_id)) and 'selected'">
+                    <t t-esc="r.name or 'Reciclador'"/>
+                  </option>
+                </t>
+              </select>
+            </div>
+          </t>
+
+          <div class="text-end">
+            <a href="/my/ecoruta_orders" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Crear pedido</button>
+          </div>
+        </form>
+      </div>
+    </t>
+  </template>
+
+  <!-- New: Available orders for recyclers to claim -->
+  <template id="portal_ecoruta_available" name="Ecoruta - Pedidos disponibles">
+    <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Pedidos disponibles</t>
+      <div class="container my-4">
+        <h3>Pedidos sin reciclador asignado</h3>
+        <t t-if="orders">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Material</th>
+                <th>Cantidad aproximada (kg)</th>
+                <th>Franja</th>
+                <th>Dirección</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <t t-foreach="orders" t-as="o">
+                <tr>
+                  <td><t t-esc="o.fecha_pedido"/></td>
+                  <td><t t-esc="o.cliente_id.name"/></td>
+                  <td><t t-esc="o.material_tipo"/></td>
+                  <td><t t-esc="o.cantidad_kg"/></td>
+                  <td><t t-esc="o.franja_horaria"/></td>
+                  <td><t t-esc="o.direccion_recoleccion"/></td>
+                  <td>
+                    <form t-att-action="'/my/ecoruta_orders/%s/claim' % o.id" method="post" class="d-inline">
+                      <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                      <button type="submit" class="btn btn-sm btn-primary">Tomar pedido</button>
+                    </form>
+                  </td>
+                </tr>
+              </t>
+            </tbody>
+          </table>
+        </t>
+        <t t-else="">
+          <div class="alert alert-info">No hay pedidos disponibles.</div>
+        </t>
+      </div>
+    </t>
+  </template>
+
+  <!-- Mensaje simple -->
+  <template id="portal_msg" name="Ecoruta - Mensaje">
+    <t t-call="portal.portal_layout">
+      <div class="container my-5">
+        <h3 t-esc="title or 'Mensaje'"/>
+        <p t-esc="message"/>
+        <a href="/my/ecoruta_orders" class="btn btn-secondary mt-3">Volver</a>
+      </div>
+    </t>
+  </template>
+
+</odoo>

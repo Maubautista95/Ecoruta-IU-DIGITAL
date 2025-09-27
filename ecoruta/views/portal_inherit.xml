@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Hereda la plantilla portal.portal_layout y modifica zonas concretas mediante xpath -->
+    <template id="ecoruta_portal_layout_inherit" inherit_id="portal.portal_layout" name="Ecoruta Portal Layout Extension">
+        <!-- ejemplo: insertar un banner antes del div#wrap -->
+        <xpath expr="//div[@id='wrap']" position="before">
+            <div class="container my-3">
+                <div class="alert alert-info">Mensaje personalizado desde el módulo Ecoruta</div>
+            </div>
+        </xpath>
+
+        <!-- ejemplo: insertar un botón pequeño dentro del contenedor principal -->
+        <xpath expr="//div[@id='wrap']/div[contains(@class,'container')]" position="inside">
+            <div class="mb-3">
+                <button type="button" class="btn btn-sm btn-primary">Acción Ecoruta</button>
+            </div>
+        </xpath>
+    </template>
+</odoo>

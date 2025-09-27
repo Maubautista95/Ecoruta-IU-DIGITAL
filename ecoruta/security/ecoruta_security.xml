@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <record id="rule_ecoruta_pedido_portal_own" model="ir.rule">
+    <field name="name">Portal: pedidos propios (cliente o reciclador)</field>
+    <field name="model_id" ref="model_ecoruta_pedido"/>
+    <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    <field name="domain_force">
+      ['|',
+       ('cliente_id.cuenta_usuario_cliente', '=', user.id),
+       ('reciclador_id.cuenta_usuario_reciclador', '=', user.id)]
+    </field>
+  </record>
+</odoo>

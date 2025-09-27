@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+        <menuitem id="ecoruta_menu_root" name="Ecoruta" sequence="28" />
+
+        <menuitem id="ecoruta_menu_pedido" name="Pedidos" parent="ecoruta_menu_root"
+                sequence="1" action="action_ecoruta_pedido" />
+
+        <menuitem id="ecoruta_menu_cliente" name="Clientes" parent="ecoruta_menu_root"
+                sequence="2" action="action_ecoruta_cliente" />
+
+        <menuitem id="ecoruta_menu_reciclador" name="Recicladores" parent="ecoruta_menu_root"
+                sequence="3" action="action_ecoruta_reciclador" />
+
+</odoo>

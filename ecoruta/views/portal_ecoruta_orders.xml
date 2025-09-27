@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Card on portal home (Mi cuenta) -->
+    <template id="ecoruta_add_orders_card" inherit_id="portal.portal_my_home" name="Ecoruta - Añadir tarjeta Mis pedidos">
+        <xpath expr="//div[contains(@id,'portal_common')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/web/static/src/img/icons/odoo.svg'"/>
+                <t t-set="title">Mis pedidos</t>
+                <t t-set="text">Ver y gestionar sus pedidos de reciclaje</t>
+                <t t-set="url" t-value="'/my/ecoruta_orders'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+
+            <!-- New: button visible only for users linked to a reciclador -->
+            <!-- use sudo() so the portal/public user can evaluate the existence of the linked reciclador -->
+            <t t-if="request.env['ecoruta.reciclador'].sudo().search_count([('cuenta_usuario_reciclador','=', request.env.user.id)])">
+                <div class="mt-2">
+                    <a class="btn btn-sm btn-outline-primary" href="/my/ecoruta_orders/available">Pedidos disponibles</a>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Page that lists pedidos -->
+    <template id="portal_ecoruta_orders" name="Ecoruta - Mis pedidos">
+        <t t-call="portal.portal_layout">
+            <t t-set="additional_title">Mis pedidos</t>
+            <div class="container mt-3">
+                <div class="table-responsive" t-if="orders">
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Cliente</th>
+                                <th>Reciclador</th>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="orders" t-as="o">
+                                <tr>
+                                    <td><t t-esc="o.id"/></td>
+                                    <td><t t-esc="o.cliente_id.name or ''"/></td>
+                                    <td><t t-esc="o.reciclador_id.name or ''"/></td>
+                                    <td><t t-esc="o.fecha_pedido or ''"/></td>
+                                    <td><t t-esc="o.material_tipo or ''"/></td>
+                                    <td><t t-esc="o.estado or ''"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <t t-call="portal.pager"/>
+                </div>
+                <div t-else="">
+                    <div class="alert alert-info">No hay pedidos para mostrar.</div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

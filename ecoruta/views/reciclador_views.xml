@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="action_ecoruta_reciclador" model="ir.actions.act_window">
+        <field name="name">Ecoruta</field>
+        <field name="res_model">ecoruta.reciclador</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Crea tu primer Reciclador</p>
+        </field>
+    </record>
+
+    <record id="view_cliente_list" model="ir.ui.view">
+        <field name="name">ecoruta.reciclador.list</field>
+        <field name="model">ecoruta.reciclador</field>
+        <field name="arch" type="xml">
+            <list string="Recicladores">
+                <field name="name" />
+                <field name="direccion" />
+                <field name="telefono" />
+                <field name="email" />
+                <field name="cuenta_usuario_reciclador" />
+            </list>
+        </field>
+    </record>
+
+
+    <record id="view_cliente_form" model="ir.ui.view">
+        <field name="name">ecoruta.reciclador.form</field>
+        <field name="model">ecoruta.reciclador</field>
+        <field name="arch" type="xml">
+            <form string="Formulario de Reciclador">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" />
+                            <field name="direccion" />
+                            <field name="telefono" />
+                            <field name="email" />
+                            <field name="tipo_identificacion" />
+                            <field name="numero_identificacion" />
+                            <field name="cuenta_usuario_reciclador" />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

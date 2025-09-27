@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ecoruta_cliente_user,access_ecoruta_cliente_user,model_ecoruta_cliente,base.group_user,1,1,1,1
+access_ecoruta_reciclador_user,access_ecoruta_reciclador_user,model_ecoruta_reciclador,base.group_user,1,1,1,1
+access_ecoruta_pedido_user,access_ecoruta_pedido_user,model_ecoruta_pedido,base.group_user,1,1,1,1
+access_ecoruta_pedido_portal,Portal acceso pedidos,model_ecoruta_pedido,base.group_portal,1,1,1,0
+access_ecoruta_cliente_portal,Portal - Cliente,model_ecoruta_cliente,base.group_portal,1,0,0,0
+access_ecoruta_reciclador_portal,Portal - Reciclador,model_ecoruta_reciclador,base.group_portal,1,0,0,0

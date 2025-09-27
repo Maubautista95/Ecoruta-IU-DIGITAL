@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="action_ecoruta_cliente" model="ir.actions.act_window">
+        <field name="name">Ecoruta</field>
+        <field name="res_model">ecoruta.cliente</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Crea tu primer cliente</p>
+        </field>
+    </record>
+
+
+    <record id="view_cliente_list" model="ir.ui.view">
+        <field name="name">ecoruta.cliente.list</field>
+        <field name="model">ecoruta.cliente</field>
+        <field name="arch" type="xml">
+            <list string="Marca">
+                <field name="name" />
+                <field name="activo" />
+                <field name="email" />
+                <field name="phone" />
+                <field name="direccion" />
+                <field name="ciudad" />
+                <field name="codigo_postal" />
+            </list>
+        </field>
+    </record>
+
+
+    <record id="view_cliente_form" model="ir.ui.view">
+        <field name="name">ecoruta.cliente.form</field>
+        <field name="model">ecoruta.cliente</field>
+        <field name="arch" type="xml">
+            <form string="Formulario de Cliente">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" />
+                            <field name="email" />
+                            <field name="phone" />
+                            <field name="direccion" />
+                            <field name="ciudad" />
+                            <field name="codigo_postal" />
+                            <field name="activo" />
+                            <field name="fecha_registro" />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>
